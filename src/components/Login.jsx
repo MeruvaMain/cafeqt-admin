@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowLeft, Lock, Mail } from 'lucide-react'
+import { ArrowLeft, Lock, User } from 'lucide-react'
 import { supabase, isLocal } from '../lib/supabase'
-import { SPLIT } from '../lib/app'
+import { ICON, SPLIT, toLoginEmail } from '../lib/app'
 import { Button } from './ui'
 
 export function Login({ title, subtitle }) {
@@ -14,15 +14,15 @@ export function Login({ title, subtitle }) {
     e.preventDefault()
     setBusy(true)
     setError('')
-    const { error } = await supabase.auth.signInWithPassword({ email: email.trim(), password })
-    if (error) setError(error.message === 'Invalid login credentials' ? 'Sai email hoặc mật khẩu' : error.message)
+    const { error } = await supabase.auth.signInWithPassword({ email: toLoginEmail(email), password })
+    if (error) setError(error.message === 'Invalid login credentials' ? 'Sai tên đăng nhập hoặc mật khẩu' : error.message)
     setBusy(false)
   }
 
   return (
     <div className="min-h-screen flex items-center justify-center p-4 bg-bean-900 bg-[radial-gradient(ellipse_at_top,_#5a3822,_#2b1a12_60%)]">
       <form onSubmit={submit} className="bg-paper rounded-3xl shadow-lift p-8 w-full max-w-sm animate-pop">
-        <img src="/icon.svg" className="w-16 h-16 mx-auto mb-4 rounded-2xl shadow-soft" alt="" />
+        <img src={ICON} className="w-16 h-16 mx-auto mb-4 rounded-2xl shadow-soft" alt="" />
         <h1 className="text-2xl font-extrabold text-center text-bean-900">{title}</h1>
         <p className="text-center text-stone-500 text-sm mb-6">{subtitle}</p>
         {isLocal && (
@@ -35,8 +35,8 @@ export function Login({ title, subtitle }) {
           </div>
         )}
         <label className="relative block mb-3">
-          <Mail size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-bean-300" />
-          <input className="w-full pl-10 py-3" type="email" placeholder="Email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} required />
+          <User size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-bean-300" />
+          <input className="w-full pl-10 py-3" type="text" placeholder="Tên đăng nhập (VD: admin1)" autoComplete="username" autoCapitalize="none" spellCheck={false} value={email} onChange={(e) => setEmail(e.target.value)} required />
         </label>
         <label className="relative block mb-3">
           <Lock size={18} className="absolute left-3 top-1/2 -translate-y-1/2 text-bean-300" />
@@ -57,9 +57,9 @@ export function NotConfigured() {
         <h1 className="text-xl font-bold mb-3">Chưa kết nối database</h1>
         {SPLIT ? (
           <ol className="list-decimal ml-5 space-y-2 text-stone-600">
-            <li>Vào trang quản lý hosting (VD: Vercel → Project → Settings → Environment Variables).</li>
-            <li>Thêm <code className="bg-stone-100 px-1">VITE_SUPABASE_URL</code> và <code className="bg-stone-100 px-1">VITE_SUPABASE_ANON_KEY</code> (Supabase → Project Settings → API).</li>
-            <li>Deploy lại. Chạy trên máy thì điền 2 dòng đó vào file <code className="bg-stone-100 px-1">.env.local</code>.</li>
+            <li>Vào repo trên GitHub → <b>Settings → Secrets and variables → Actions</b>.</li>
+            <li>Thêm <code className="bg-stone-100 px-1">VITE_SUPABASE_URL</code> và <code className="bg-stone-100 px-1">VITE_SUPABASE_ANON_KEY</code> (Supabase → Project Settings → API) vào mục <b>New repository secret</b>.</li>
+            <li>Vào tab <b>Actions</b> → chạy lại <b>Deploy GitHub Pages</b>. Chạy trên máy thì điền 2 dòng đó vào file <code className="bg-stone-100 px-1">.env.local</code>.</li>
           </ol>
         ) : (
         <ol className="list-decimal ml-5 space-y-2 text-stone-600">

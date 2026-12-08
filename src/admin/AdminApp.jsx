@@ -1,3 +1,4 @@
+import { ICON } from '../lib/app'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell, Coffee, LayoutDashboard, Lock, LogOut, Package, Settings, Wallet } from 'lucide-react'
 import { supabase, isLocal } from '../lib/supabase'
@@ -111,7 +112,7 @@ export default function AdminApp() {
       {/* Thanh bên (máy tính) */}
       <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 bg-bean-900 text-bean-100 flex-col">
         <div className="h-16 px-5 flex items-center gap-2.5 border-b border-white/10">
-          <img src="/icon.svg" className="w-9 h-9 rounded-xl" alt="" />
+          <img src={ICON} className="w-9 h-9 rounded-xl" alt="" />
           <div>
             <div className="font-extrabold text-white leading-tight">CafeQT</div>
             <div className="text-[11px] text-bean-300">Quản trị chuỗi</div>
@@ -133,7 +134,7 @@ export default function AdminApp() {
       {/* Thanh trên (điện thoại / máy tính bảng) */}
       <header className="lg:hidden sticky top-0 z-30 bg-bean-900 text-white">
         <div className="h-14 px-3 flex items-center gap-2">
-          <img src="/icon.svg" className="w-8 h-8 rounded-lg" alt="" />
+          <img src={ICON} className="w-8 h-8 rounded-lg" alt="" />
           <b className="mr-auto">{current?.label ?? 'CafeQT Admin'}</b>
           <button onClick={signOut} className="p-2 rounded-xl hover:bg-white/10" aria-label="Đăng xuất"><LogOut size={20} /></button>
         </div>

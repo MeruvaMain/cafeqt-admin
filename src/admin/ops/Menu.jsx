@@ -102,8 +102,11 @@ function ItemModal({ item, data, onClose, onSaved }) {
     let id = f.id
     if (id) await must(supabase.from('menu_items').update(row).eq('id', id))
     else id = (await must(supabase.from('menu_items').insert(row).select('id').single())).id
-    await must(supabase.from('recipes').delete().eq('menu_item_id', id))
-    if (lines.length) await must(supabase.from('recipes').insert(lines.map((l) => ({ menu_item_id: id, ingredient_id: l.ingredient_id, quantity: Number(l.quantity) }))))
+    // Chỉ xóa dòng bị bỏ + ghi dòng thêm/sửa => lịch sử thao tác không bị ghi thừa khi công thức không đổi
+    const old = await must(supabase.from('recipes').select('ingredient_id').eq('menu_item_id', id))
+    const removed = old.map((r) => r.ingredient_id).filter((x) => !lines.some((l) => l.ingredient_id === x))
+    if (removed.length) await must(supabase.from('recipes').delete().eq('menu_item_id', id).in('ingredient_id', removed))
+    if (lines.length) await must(supabase.from('recipes').upsert(lines.map((l) => ({ menu_item_id: id, ingredient_id: l.ingredient_id, quantity: Number(l.quantity) })), { onConflict: 'menu_item_id,ingredient_id' }))
     await onSaved()
   }, 'Đã lưu món')
 

@@ -2,6 +2,7 @@
 --  CafeQT – 00_reset.sql   ⚠️ XÓA TOÀN BỘ DỮ LIỆU CafeQT (không xóa tài khoản đăng nhập)
 --  Dùng khi muốn làm lại từ đầu trên project DEMO. Sau đó chạy lại 01 -> 02 (-> 03).
 -- =====================================================================
+-- Lưu ý: bảng LỊCH SỬ THAO TÁC (audit_log) được GIỮ NGUYÊN, không bị xóa. Sau khi chạy lại 01 → 02, chạy lại 06.
 do $$ begin perform cron.unschedule('cafeqt-check-overdue'); exception when others then null; end $$;
 drop trigger if exists on_auth_user_created on auth.users;
 drop table if exists

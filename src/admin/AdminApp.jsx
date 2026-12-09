@@ -1,6 +1,6 @@
 import { ICON } from '../lib/app'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Bell, Coffee, LayoutDashboard, Lock, LogOut, Package, Settings, Wallet } from 'lucide-react'
+import { Bell, Coffee, History, LayoutDashboard, Lock, LogOut, Package, Settings, Wallet } from 'lucide-react'
 import { supabase, isLocal } from '../lib/supabase'
 import { useAuth } from '../lib/auth'
 import { BRANCH_COLORS } from '../lib/format'
@@ -8,8 +8,9 @@ import { Login } from '../components/Login'
 import { Button, Spinner, useToast } from '../components/ui'
 import FinancePage from './FinancePage'
 import OpsPage from './OpsPage'
+import AuditLog from './AuditLog'
 
-// 6 mục chính, mục nào nhiều nội dung thì chia tab con (#trang/tab)
+// 7 mục chính, mục nào nhiều nội dung thì chia tab con (#trang/tab)
 const NAV = [
   { key: 'home', label: 'Tổng quan', short: 'Tổng quan', icon: LayoutDashboard },
   { key: 'todo', label: 'Cần xử lý', short: 'Xử lý', icon: Bell, count: 'todo' },
@@ -17,6 +18,7 @@ const NAV = [
   { key: 'finance', label: 'Tài chính', short: 'Tài chính', icon: Wallet },
   { key: 'menu', label: 'Menu & Nguyên liệu', short: 'Menu', icon: Coffee },
   { key: 'settings', label: 'Chi nhánh & Tài khoản', short: 'Cài đặt', icon: Settings },
+  { key: 'history', label: 'Lịch sử thao tác', short: 'Lịch sử', icon: History },
 ]
 // tên cũ => vị trí mới (để các nút "Mở ..." cũ vẫn chạy)
 const ALIAS = { overview: 'home', ops: 'home', alerts: 'todo/alerts', bills: 'todo/bills', supply: 'todo/supply', ingredients: 'stock', wastage: 'stock/wastage', branches: 'settings' }
@@ -141,11 +143,11 @@ export default function AdminApp() {
       </header>
 
       {/* Thanh dưới (điện thoại): bấm bằng ngón cái */}
-      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-bean-100 grid grid-cols-6 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,.05)]">
+      <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white border-t border-bean-100 grid grid-cols-7 pb-[env(safe-area-inset-bottom)] shadow-[0_-4px_16px_rgba(0,0,0,.05)]">
         {NAV.map((it) => (
           <button key={it.key} onClick={() => go(it.key)}
-            className={`relative py-2 flex flex-col items-center gap-0.5 text-[11px] font-semibold ${page === it.key ? 'text-bean-900' : 'text-stone-400'}`}>
-            <span className={`px-3 py-1 rounded-full ${page === it.key ? 'bg-bean-100' : ''}`}><it.icon size={20} /></span>
+            className={`relative py-2 flex flex-col items-center gap-0.5 text-[10px] sm:text-[11px] font-semibold whitespace-nowrap ${page === it.key ? 'text-bean-900' : 'text-stone-400'}`}>
+            <span className={`px-2.5 py-1 rounded-full ${page === it.key ? 'bg-bean-100' : ''}`}><it.icon size={20} /></span>
             {it.short}
             {counts[it.count] > 0 && <span className="absolute top-1 right-[18%] bg-rose-500 text-white rounded-full px-1.5 text-[10px] leading-4">{counts[it.count]}</span>}
           </button>
@@ -156,7 +158,7 @@ export default function AdminApp() {
         <h1 className="hidden lg:flex items-center gap-2 text-2xl font-extrabold text-bean-900 mb-5">
           {current && <current.icon className="text-crema" />}{current?.label}
         </h1>
-        {page === 'finance' ? <FinancePage {...ctx} /> : <OpsPage {...ctx} />}
+        {page === 'finance' ? <FinancePage {...ctx} /> : page === 'history' ? <AuditLog {...ctx} /> : <OpsPage {...ctx} />}
       </main>
     </div>
   )
